@@ -11,7 +11,7 @@ aidev build [task...]               # unattended: team build playbook
 aidev review [glob]                 # unattended: parallel review, one report
 aidev -h                            # list subcommands and their options
 # plan/build/review options: -C DIR, --server NAME, --turns N, --json; plan also --local
-start-team.sh                       # start from the source folder on the current folder
+start-team.sh                       # start on the current folder
 start-team.sh ~/path/to/project     # start the team on a named folder
 team-status.sh                      # Abacus credits left and tracked cloud spend
 show-ui.sh <url|file|dir>           # open a UI or page in the browser
@@ -43,10 +43,12 @@ from there.
 
 ## Files
 
-- `~/AIDevTool/COMMANDS.md` — this summary (also installed in the app).
-- `~/AIDevTool/README.md` — full guide.
-- `~/AIDevTool/AGENTS.md` — team rules.
-- Installed app: `~/.local/share/aidevtool`, launcher: `~/.local/bin/aidev`.
+- `COMMANDS.md` — this summary (repo root and installed app folder).
+- `README.md` — full guide.
+- `AGENTS.md` — team rules.
+- Installed app: `~/.local/share/aidevtool` (override with `--prefix DIR`),
+  commands: `~/.local/bin/aidev`, `start-team.sh`, `team-status.sh`,
+  `show-ui.sh`, `share.sh`.
 - API key file: `~/.config/aidevtool/credentials` (owner-only).
-- `~/AIDevTool/skills/` — skills: `project-plan`, `team-build`,
-  `team-review`, `show-ui`, `share`.
+- `skills/` — skills: `project-plan`, `team-build`, `team-review`,
+  `show-ui`, `share`.

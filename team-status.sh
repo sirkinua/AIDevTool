@@ -14,7 +14,14 @@ fi
 if [ -z "$KEY" ]; then
   KEY="$(grep -oP 'ABACUS_API_KEY=["'"'"']?\K[^"'"'"' ]+' "$HOME/.bashrc" 2>/dev/null | tail -1 || true)"
 fi
-APOGEE_HOME="${APOGEE_HOME:-$HOME/.apogee}"
+TOOL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -z "${APOGEE_HOME:-}" ]; then
+  if [ -d "$TOOL_DIR/apogee-home" ]; then
+    APOGEE_HOME="$TOOL_DIR/apogee-home"
+  else
+    APOGEE_HOME="$HOME/.apogee"
+  fi
+fi
 
 report_spend() {
   python3 - "$APOGEE_HOME/sessions" <<'PY'

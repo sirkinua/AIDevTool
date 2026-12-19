@@ -6,7 +6,13 @@
 set -euo pipefail
 
 TOOL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-APOGEE_HOME="${APOGEE_HOME:-$HOME/.apogee}"
+if [ -z "${APOGEE_HOME:-}" ]; then
+  if [ -d "$TOOL_DIR/apogee-home" ]; then
+    APOGEE_HOME="$TOOL_DIR/apogee-home"
+  else
+    APOGEE_HOME="$HOME/.apogee"
+  fi
+fi
 export APOGEE_HOME
 APOGEE_BIN="${APOGEE_BIN:-apogee}"
 LLAMA_SERVER_BIN="${LLAMA_SERVER_BIN:-llama-server}"
@@ -38,7 +44,9 @@ fi
 mkdir -p "$WORKSPACE"
 WORKSPACE="$(cd "$WORKSPACE" && pwd)"
 
-"$TOOL_DIR/start-llama.sh"
+if [ -x "$TOOL_DIR/start-llama.sh" ]; then
+  "$TOOL_DIR/start-llama.sh"
+fi
 
 if [ -z "${ABACUS_API_KEY:-}" ]; then
   CRED_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/aidevtool/credentials"
@@ -69,4 +77,4 @@ if [ ! -f "$WORKSPACE/PROJECT.md" ]; then
 fi
 
 exec "$APOGEE_BIN" --config "$APOGEE_HOME" --workspace "$WORKSPACE" \
-  --server workstation --mode "${APOGEE_TEAM_MODE:-ask-before}" "$@"
+  --server "${AIDEV_SERVER:-workstation}" --mode "${APOGEE_TEAM_MODE:-ask-before}" "$@"

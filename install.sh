@@ -7,6 +7,7 @@ set -euo pipefail
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PREFIX="${HOME}/.local/share/aidevtool"
+LINK_DIR="${AIDEV_BIN_DIR:-$HOME/.local/bin}"
 NO_START=0
 MODEL_ARG=""
 NO_DOWNLOAD=0
@@ -23,9 +24,9 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 
-MODEL_DEFAULT="$HOME/llm/models/qwen3-14b-rootmonster/qwen3-14b-abliterated-Q5_K_M.gguf"
-MODEL_URL="https://huggingface.co/bartowski/huihui-ai_Qwen3-14B-abliterated-GGUF/resolve/main/huihui-ai_Qwen3-14B-abliterated-Q5_K_M.gguf"
-MODEL_NAME="qwen3-14b-abliterated-Q5_K_M.gguf"
+MODEL_URL="${AIDEV_MODEL_URL:-https://huggingface.co/bartowski/huihui-ai_Qwen3-14B-abliterated-GGUF/resolve/main/huihui-ai_Qwen3-14B-abliterated-Q5_K_M.gguf}"
+MODEL_NAME="${AIDEV_MODEL_NAME:-qwen3-14b-abliterated-Q5_K_M.gguf}"
+ENDPOINT="${AIDEV_ENDPOINT:-http://127.0.0.1:8080}"
 APP_DIR="$PREFIX"
 BIN_DIR="$APP_DIR/bin"
 LIB_DIR="$APP_DIR/lib"
@@ -40,7 +41,7 @@ for f in start-team.sh start-llama.sh aidev-cli.sh team-status.sh show-ui.sh sha
   cp "$SRC_DIR/$f" "$APP_DIR/$f"
   chmod +x "$APP_DIR/$f"
 done
-for f in AGENTS.md COMMANDS.md README.md; do
+for f in AGENTS.md COMMANDS.md README.md CHANGELOG.md; do
   cp "$SRC_DIR/$f" "$APP_DIR/$f"
 done
 cp "$SRC_DIR/launcher.sh" "$APP_DIR/aidev"
@@ -89,13 +90,20 @@ else
   echo "Warning: llama-server was not found. The local lane needs it." >&2
 fi
 
-# Local model: use the given path, a bundled model, the existing file, or download.
+# Local model: use --model, AIDEV_MODEL, the existing install's model_path,
+# a .gguf bundled in model/, or the default download location.
 MODEL="$MODEL_ARG"
+if [ -z "$MODEL" ] && [ -n "${AIDEV_MODEL:-}" ]; then
+  MODEL="$AIDEV_MODEL"
+fi
+if [ -z "$MODEL" ] && [ -f "$APP_DIR/model_path" ]; then
+  OLD_MODEL="$(head -n 1 "$APP_DIR/model_path" | tr -d '\r\n')"
+  if [ -n "$OLD_MODEL" ] && [ -f "$OLD_MODEL" ]; then
+    MODEL="$OLD_MODEL"
+  fi
+fi
 if [ -z "$MODEL" ] && [ -n "$(ls "$SRC_DIR"/model/*.gguf 2>/dev/null | head -1)" ]; then
   MODEL="$(ls "$SRC_DIR"/model/*.gguf | head -1)"
-fi
-if [ -z "$MODEL" ] && [ -f "$MODEL_DEFAULT" ]; then
-  MODEL="$MODEL_DEFAULT"
 fi
 if [ -z "$MODEL" ]; then
   MODEL="$APP_DIR/model/$MODEL_NAME"
@@ -119,21 +127,29 @@ printf '%s\n' "$MODEL" > "$APP_DIR/model_path"
 # apogee config for this app (kept separate from ~/.apogee).
 if [ ! -f "$APOGEE_HOME/config.yaml" ]; then
   escaped="$(printf '%s' "$MODEL" | sed 's/[\\&|]/\\&/g')"
-  sed "s|__MODEL_PATH__|$escaped|g" "$SRC_DIR/config.yaml.template" > "$APOGEE_HOME/config.yaml"
+  escaped_endpoint="$(printf '%s' "$ENDPOINT" | sed 's/[\\&|]/\\&/g')"
+  sed -e "s|__MODEL_PATH__|$escaped|g" -e "s|__ENDPOINT__|$escaped_endpoint|g" \
+    "$SRC_DIR/config.yaml.template" > "$APOGEE_HOME/config.yaml"
   echo "config: $APOGEE_HOME/config.yaml"
 else
   echo "config kept: $APOGEE_HOME/config.yaml"
 fi
 
-# Launcher on PATH.
-LINK_DIR="$HOME/.local/bin"
+# Command wrappers on PATH. They point at the installed app, not at this repo.
 mkdir -p "$LINK_DIR"
-cat > "$LINK_DIR/aidev" <<EOF
+for cmd in aidev start-team.sh team-status.sh show-ui.sh share.sh; do
+  if [ "$cmd" = "aidev" ]; then
+    target="$APP_DIR/aidev"
+  else
+    target="$APP_DIR/$cmd"
+  fi
+  cat > "$LINK_DIR/$cmd" <<EOF
 #!/usr/bin/env bash
-exec "$APP_DIR/aidev" "\$@"
+exec "$target" "\$@"
 EOF
-chmod +x "$LINK_DIR/aidev"
-echo "launcher: $LINK_DIR/aidev"
+  chmod +x "$LINK_DIR/$cmd"
+  echo "command: $LINK_DIR/$cmd"
+done
 if [ -f "$HOME/.bashrc" ] && ! grep -q '\.local/bin' "$HOME/.bashrc"; then
   printf '\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc"
   echo "Added ~/.local/bin to PATH in ~/.bashrc (open a new terminal)."

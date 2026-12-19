@@ -8,6 +8,30 @@ name the commit range, for example `git log v0.1.0..v0.2.0 --oneline`.
 
 ## [Unreleased]
 
+### Changed
+- The project folder moved from `~/AIDevTool` to `~/SoftwareProjects/AIDevTool`.
+  Nothing in the code or docs assumes that path.
+- `install.sh` now puts wrappers for `start-team.sh`, `team-status.sh`,
+  `show-ui.sh` and `share.sh` in `~/.local/bin` (or `AIDEV_BIN_DIR`). The
+  source folder no longer needs to be on `PATH`.
+- `install.sh` no longer has a fixed model path. It uses `--model`,
+  `AIDEV_MODEL`, an existing `model_path`, `model/*.gguf`, or downloads the
+  default model into the app folder. `AIDEV_MODEL_URL`, `AIDEV_MODEL_NAME`,
+  `AIDEV_ENDPOINT` and `AIDEV_BIN_DIR` override the defaults.
+- `start-llama.sh` no longer has a fixed model path, log path or port:
+  `AIDEV_MODEL`, `AIDEV_ENDPOINT`, `AIDEV_HOST`, `AIDEV_LLAMA_ARGS`
+  (replaces the built-in GPU/server arguments), and `AIDEV_LLAMA_LOG`
+  override them. The default log is in `XDG_STATE_HOME` or
+  `~/.local/state/aidevtool/`.
+- `start-team.sh` and `team-status.sh` use the app's `apogee-home` when it
+  exists; `AIDEV_SERVER` selects the start lane.
+- `config.yaml.template` takes the local endpoint from `AIDEV_ENDPOINT`
+  at install time.
+- Docs use generic paths and describe the new environment options.
+
+### Removed
+- The fixed `~/AIDevTool` PATH line in `~/.bashrc` was removed.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

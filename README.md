@@ -1,14 +1,14 @@
 # AIDevTool
 
 A local multi-agent software team built on apogee and three model lanes:
-the local Qwen3-14B (`workstation`), cheap cloud workers
+the local model (`workstation`, Qwen3-14B by default), cheap cloud workers
 (`abacus-low`, read-only except their detail files), and the frontier router
 (`abacus`). See `AGENTS.md` for the
 team rules.
 
-The source folder lives in `~/AIDevTool`. The `start-team.sh` command is on
-your `PATH` (added in `~/.bashrc`), so you can start it from any project
-folder.
+This repository is the source. It can live in any folder. `install.sh` copies
+the app to your user folder and puts its commands on your `PATH`, so the
+commands work from any project folder.
 
 ## Install as a standalone app (Linux x86_64)
 
@@ -26,18 +26,23 @@ It does all of this in one command:
    - `apogee-home/` — the app config, skills and sessions. It does not touch
      `~/.apogee`.
    - the scripts, skills, templates and docs.
-2. Adds the `aidev` launcher to `~/.local/bin`.
+2. Adds `aidev` and wrappers for `start-team.sh`, `team-status.sh`,
+   `show-ui.sh` and `share.sh` to `~/.local/bin` (or `AIDEV_BIN_DIR`).
 3. Asks for your Abacus AI API key, checks it, and saves it in
    `~/.config/aidevtool/credentials` (owner-only: `chmod 600`). This is the
    only thing you must supply. To skip the prompt, set `ABACUS_API_KEY` first.
-4. Finds the local model at
-   `~/llm/models/qwen3-14b-rootmonster/qwen3-14b-abliterated-Q5_K_M.gguf`. If
-   it is missing, it downloads it (about 9.8 GB). Put a `.gguf` in
-   `model/` or pass `--model PATH` to use another file.
+4. Uses the local model from `--model PATH`, `AIDEV_MODEL`, an existing
+   `model_path`, or `model/*.gguf`. If none is found, it downloads the
+   default Qwen3-14B GGUF (about 9.8 GB) into the app's `model/` folder.
+   Set `AIDEV_MODEL_URL` and `AIDEV_MODEL_NAME` to use another download.
 5. Starts the team on the current folder.
 
 Options: `--no-start` (install and set up only), `--prefix DIR` (another
 install folder), `--model PATH`, `--no-download`.
+
+Environment overrides: `AIDEV_ENDPOINT` (local server URL, default
+`http://127.0.0.1:8080`), `AIDEV_BIN_DIR` (where wrappers go),
+`AIDEV_APOGEE_HOME` (config home), `AIDEV_SERVER` (start lane).
 
 After install, start the team from any project folder:
 
@@ -63,10 +68,14 @@ That opens apogee on the current folder. You can also name the folder:
 start-team.sh ~/path/to/project
 ```
 
-Run from `~`, it opens `~/AIDevTool` itself. The script starts
-`llama-server` on port 8080 only when nothing answers there. The model log is
-`/tmp/llama-server.log`. It reads `ABACUS_API_KEY` from `~/.bashrc` when the
-variable is not set.
+From the repo folder, `./start-team.sh` does the same. Run from `~`, it opens
+the app folder itself. The script checks `AIDEV_ENDPOINT` (default
+`http://127.0.0.1:8080`) and starts `llama-server` only when nothing answers
+there. The model log is at
+`${XDG_STATE_HOME:-$HOME/.local/state}/aidevtool/llama-server.log`; override
+it with `AIDEV_LLAMA_LOG`. On a PC with a different GPU backend, set
+`AIDEV_LLAMA_ARGS` to replace the default llama-server arguments. It reads
+`ABACUS_API_KEY` from the environment, the credentials file, or `~/.bashrc`.
 
 If the shell says `start-team.sh: command not found`, run `source ~/.bashrc`
 or open a new terminal.
@@ -85,7 +94,8 @@ cd ~/SoftwareProjects/my-app
 start-team.sh
 ```
 
-A short summary of all commands is in `~/AIDevTool/COMMANDS.md`.
+A short summary of all commands is in `COMMANDS.md` (repo root and installed
+app folder).
 
 Inside apogee:
 

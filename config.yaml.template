@@ -9,12 +9,13 @@ context-files:
 
 servers:
   - name: workstation
-    endpoint: http://127.0.0.1:8080
+    endpoint: __ENDPOINT__
     model: __MODEL_PATH__
     context-window: 32768
     parallel-agents: 1
     description: >
-      Local Qwen3-14B. Free, private, uncensored. Use for edits, tests, git,
+      Local model (Qwen3-14B by default). Free, private, uncensored.
+      Use for edits, tests, git,
       sensitive code, and any task that needs write access.
 
   - name: abacus-low
