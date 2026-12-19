@@ -5,6 +5,7 @@
 ```bash
 ./install.sh                        # install the standalone app (asks for API key once)
 aidev                               # start the installed app on the current folder
+aidev --auto                        # start in Auto mode: no permission prompts
 aidev ~/path/to/project             # start the installed app on a named folder
 aidev plan [idea...]                # unattended: make PROJECT.md and DESIGN.md
 aidev build [task...]               # unattended: team build playbook
@@ -25,6 +26,15 @@ share.sh --inbox                    # open the project shared/ folder
 `share.sh --to-team` copies files into `shared/` in the current project.
 The user can also drop files into `shared/` directly. The team reads them
 from there.
+
+## Auto mode and stop
+
+`aidev --auto` starts in Auto mode. Writes and commands run without approval
+prompts, fenced to the project folder. The lead states what it does and
+continues. Stop a run with `Esc` `Esc`. Revert the last exchange with `/undo`
+(or `apogee undo <session-id>` for an unattended run). The lead delegates to
+the cloud lanes itself (`sub_agent` with `run_on: "abacus"` or
+`"abacus-low"`) after you agree once.
 
 ## Inside apogee
 

@@ -45,6 +45,8 @@ Do not write application code in this run unless the user asks you to.
 ## 2. Ask focused questions
 
 - Use the `ask_user` tool for questions. Do not ask in plain chat text.
+- In an unattended run (no human present), do not call `ask_user`. Write
+  your assumptions and open questions into `PROJECT.md` instead.
 - Ask only what is missing and matters. Ask at most 5 questions in one call.
   Give 2 to 4 short options for each, and let the user write their own answer.
 - Start with the big ones when the idea is vague: what to build, who uses it,
@@ -80,9 +82,10 @@ Rules for the design:
   libraries. Add a new dependency or service only when it earns its place.
 - Respect every constraint in `PROJECT.md`.
 - For hard architecture, existing complex code, or an idea with several parts,
-  ask the user to switch to `/server abacus` for the design step, or delegate a
-  design proposal to the `abacus` lane, then review it yourself. Switch back to
-  `workstation` when done.
+  delegate a design proposal to the `abacus` lane with `sub_agent`
+  (`run_on: "abacus"`), then review it yourself. Ask the user first if this is
+  the first paid cloud call of the session (unless in auto mode). Never ask
+  the user to type a `/server` command.
 
 ## 5. Confirm and hand off
 

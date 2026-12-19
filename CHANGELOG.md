@@ -8,7 +8,21 @@ name the commit range, for example `git log v0.1.0..v0.2.0 --oneline`.
 
 ## [Unreleased]
 
+### Added
+- `aidev --auto` starts the team in Auto mode: writes and commands run
+  without approval prompts, fenced to the workspace. Stop with `Esc` `Esc`;
+  revert with `/undo` (or `apogee undo <session-id>` for unattended runs).
+
 ### Changed
+- The lead now delegates hard planning, deep debugging and final review to
+  the `abacus` lane itself with `sub_agent` (`run_on: "abacus"`), instead of
+  asking the user to type `/server abacus`. Cloud use is still asked once per
+  session unless Auto mode is on.
+- The team rules tell the lead to proceed without asking permission for
+  approved plan steps and to state each action. `ask_user` is kept for scope
+  changes, destructive actions, secrets and design choices.
+- `skills/project-plan` tells the lead to write assumptions into `PROJECT.md`
+  in unattended runs instead of asking questions.
 - The project folder moved from `~/AIDevTool` to `~/SoftwareProjects/AIDevTool`.
   Nothing in the code or docs assumes that path.
 - `install.sh` now puts wrappers for `start-team.sh`, `team-status.sh`,

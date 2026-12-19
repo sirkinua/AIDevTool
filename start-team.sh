@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Open the agent team on a project workspace.
-# Usage: start-team.sh [workspace-dir] [extra apogee flags...]
+# Usage: start-team.sh [--auto] [workspace-dir] [extra apogee flags...]
+# --auto starts in Auto mode: writes and commands run without approval
+# prompts, fenced to the workspace. Stop with Esc Esc; undo with /undo.
 # With no workspace argument, use the current directory
 # (or the tool folder when run from ~).
 set -euo pipefail
@@ -31,6 +33,17 @@ for skill in "$TOOL_DIR"/skills/*/; do
   rm -rf "$SKILLS_DST/$name"
   cp -r "$skill" "$SKILLS_DST/$name"
 done
+
+# Pull out --auto so it does not reach apogee, which has no such flag.
+AUTO_MODE=0
+ARGS=()
+for arg in "$@"; do
+  case "$arg" in
+    --auto) AUTO_MODE=1 ;;
+    *) ARGS+=("$arg") ;;
+  esac
+done
+set -- ${ARGS[@]+"${ARGS[@]}"}
 
 if [ "$#" -gt 0 ] && [ "${1#-}" = "$1" ]; then
   WORKSPACE="$1"
@@ -66,7 +79,15 @@ if [ -x "$TOOL_DIR/team-status.sh" ]; then
   "$TOOL_DIR/team-status.sh"
 fi
 
+MODE="${APOGEE_TEAM_MODE:-ask-before}"
+if [ "$AUTO_MODE" = "1" ]; then
+  MODE="auto"
+fi
+
 echo "Workspace: $WORKSPACE"
+if [ "$MODE" = "auto" ]; then
+  echo "Auto mode: the team proceeds without permission prompts. Stop: Esc Esc. Undo: /undo."
+fi
 echo "Commands: aidev | start-team.sh | team-status.sh | show-ui.sh | share.sh (full list: $TOOL_DIR/COMMANDS.md)"
 if [ ! -f "$WORKSPACE/PROJECT.md" ]; then
   if [ "$WORKSPACE" = "$TOOL_DIR" ] || [ "$WORKSPACE" = "$HOME" ]; then
@@ -77,4 +98,4 @@ if [ ! -f "$WORKSPACE/PROJECT.md" ]; then
 fi
 
 exec "$APOGEE_BIN" --config "$APOGEE_HOME" --workspace "$WORKSPACE" \
-  --server "${AIDEV_SERVER:-workstation}" --mode "${APOGEE_TEAM_MODE:-ask-before}" "$@"
+  --server "${AIDEV_SERVER:-workstation}" --mode "$MODE" "$@"

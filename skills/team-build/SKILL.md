@@ -42,8 +42,10 @@ If the codebase is unknown, fan out read-only helpers before you plan:
 
 ## 2. Plan
 
-- Write a task list. For a hard task or more than 3 files, switch to
-  `/server abacus` and ask for a plan. Then switch back to `/server workstation`.
+- Write a task list. For a hard task or more than 3 files, ask the `abacus`
+  lane for a plan with `sub_agent` (`run_on: "abacus"`), then review and adapt
+  it yourself. Ask the user first if this is the first paid cloud call of the
+  session (unless in auto mode).
 - Cut the plan into tasks that touch different files.
 
 ## 3. Implement locally
@@ -71,8 +73,8 @@ If the codebase is unknown, fan out read-only helpers before you plan:
 
 - Run `/team-review <glob>` over the files you changed.
 - Fix every confirmed bug it reports, then re-run the checks.
-- For a large or risky change, switch to `/server abacus` and ask for a final
-  review of the diff.
+- For a large or risky change, ask the `abacus` lane for a final review of
+  the diff with `sub_agent` (`run_on: "abacus"`).
 
 ## 6. Report
 

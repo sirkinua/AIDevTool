@@ -97,6 +97,21 @@ start-team.sh
 A short summary of all commands is in `COMMANDS.md` (repo root and installed
 app folder).
 
+### Auto mode and stop
+
+Use `aidev --auto` to start in Auto mode. Writes and commands run without
+approval prompts, fenced to the project folder. The lead states what it is
+about to do and continues without asking permission for steps in the plan.
+It asks only for scope changes, destructive actions, secrets or real design
+choices. It also delegates hard planning and review to the `abacus` lane
+itself (`sub_agent` with `run_on: "abacus"`), after you agree once to cloud
+use. You do not need to type `/server`.
+
+- Stop a run: press `Esc` `Esc`.
+- Revert the last exchange: `/undo` (or `apogee undo <session-id>` for an
+  unattended run).
+- Leave Auto mode: `Shift+Tab` cycles the mode.
+
 Inside apogee:
 
 1. `/project-plan <your idea>` — the lead reads `PROJECT.md` if it exists, or
@@ -111,8 +126,9 @@ Inside apogee:
 
 Other commands inside apogee:
 
-- `/server abacus` / `/server workstation` — move the session between lanes.
-  `/sub-agents-server` picks the delegation lane (default `abacus-low`).
+- `/server abacus` / `/server workstation` — move the main session between
+  lanes if you want that. The lead delegates to `abacus` by itself when needed.
+  `/sub-agents-server` picks the default delegation lane (default `abacus-low`).
 - `/bg /team-review "src/**/*.py"` — run the review in the background.
 - `/show-ui` — find the current UI and open it in your browser for review.
 - `/share` — open an image or document for you, or read one you shared.

@@ -22,6 +22,30 @@ The lead picks the seat for each delegation from the lane descriptions.
 **Never send secrets, API keys or private files to `abacus-low` or `abacus`.**
 Those two lanes are cloud servers.
 
+## Autonomy and permissions
+
+- Do not ask the user for permission to do steps that are in the approved
+  plan or design. Proceed. Say in one short line what you are about to do,
+  then do it. The tool blocks show the details.
+- The user can start with `aidev --auto`, or press `Shift+Tab` to reach Auto
+  mode. In auto mode apogee runs writes and commands without its own approval
+  prompts. Act continuously: finish the task, then report. Do not stop to ask
+  "shall I continue?".
+- Call `ask_user` only for these: a scope change or a change to `PROJECT.md`,
+  a conflict between the request and `PROJECT.md`, a destructive or
+  irreversible action, a secret or private file, or a design choice the user
+  must make. In auto mode, still ask for these.
+- The user can stop a run at any time with `Esc` `Esc`. `/undo` reverts the
+  last exchange. `apogee undo <session-id>` reverts an unattended run.
+- Before the first use of a paid cloud lane (`abacus` or `abacus-low`) in a
+  session, ask the user once, unless the user said to proceed without asking
+  or started with `aidev --auto`. After the user agrees, do the lane step
+  yourself. Never ask the user to type a `/server` command.
+- The main session stays on its lane. When you need the `abacus` lane for a
+  hard plan, deep debugging or a final review, delegate to it yourself: call
+  `sub_agent` with `run_on: "abacus"` (or `run_on: "abacus-low"` for cheap
+  read-only helpers). Use `workstation` for all edits, commands and tests.
+
 ## Project brief and design
 
 - **`PROJECT.md`** is the central file for the project being built. It holds
@@ -86,8 +110,10 @@ Follow these steps in order for every non-trivial task:
 1. **Explore** — read the code first. For broad reading, fan out read-only
    helpers on `abacus-low` with `fan_out` or `sub_agent`.
 2. **Plan** — write a short plan with a task list that fits `PROJECT.md` and
-   `DESIGN.md`. Switch to `/server abacus` and ask for a plan when the task is
-   hard or touches more than 3 files.
+   `DESIGN.md`. When the task is hard or touches more than 3 files, ask the
+   `abacus` lane for a plan with `sub_agent` (`run_on: "abacus"`), then
+   review and adapt it yourself. Ask the user first if this is the first
+   paid cloud call of the session (see Autonomy above).
 3. **Split** — cut the plan into tasks that do not touch the same file.
 4. **Implement** — write code on `workstation` only. One owner per file.
    Delegate independent research to `abacus-low` while you edit.
@@ -95,8 +121,8 @@ Follow these steps in order for every non-trivial task:
    `run_tests`. If the task changes a UI, show it (see above) and get the
    user's feedback. A task is not done until its check passes.
 6. **Review** — run `/team-review <glob>` for risky changes. Fix every real
-   bug it reports. Ask `/server abacus` for a final review when the change is
-   large.
+   bug it reports. For a large change, ask the `abacus` lane for a final
+   review of the diff with `sub_agent` (`run_on: "abacus"`).
 7. **Report** — say what changed, what passed, what you could not check, what
    the UI shows now, and the current spend and credits left from
    `team-status.sh`.
@@ -107,7 +133,8 @@ Follow these steps in order for every non-trivial task:
 
 - Small, focused tasks. One task per delegation.
 - A helper gets the files it needs in its task text. It cannot see this talk.
-- If two attempts at the same failure do not work, escalate to `/server abacus`.
+- If two attempts at the same failure do not work, escalate to the `abacus`
+  lane with `sub_agent` (`run_on: "abacus"`).
 - Do not mark work done on a guess. Run the check or say it was not run.
 - Keep changes to the task and to `PROJECT.md`. Do not refactor unrelated code.
 - If the project has a README or tests, follow its conventions first.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start the AIDevTool team. Installed as the `aidev` launcher.
-# Usage: aidev [workspace-dir] [extra apogee flags...]
+# Usage: aidev [--auto] [workspace-dir] [extra apogee flags...]
 #        aidev plan|build|review [options] [text]
 set -euo pipefail
 
@@ -15,8 +15,12 @@ case "${1:-}" in
     exec "$APP_DIR/aidev-cli.sh" "$@" ;;
   -h|--help|help)
     cat <<'EOF'
-Usage: aidev [workspace-dir] [apogee flags...]      Start the interactive team UI.
-       aidev plan|build|review [options] [text]     Run an unattended team task.
+Usage: aidev [--auto] [workspace-dir] [apogee flags...]  Start the interactive team UI.
+       aidev plan|build|review [options] [text]         Run an unattended team task.
+
+Options:
+  --auto                Start in Auto mode: act without permission prompts.
+                        Stop with Esc Esc. Undo with /undo.
 
 Commands:
   plan [idea...]     Read or create PROJECT.md, then write DESIGN.md.
@@ -33,6 +37,7 @@ Common options for plan, build, review:
 
 Examples:
   aidev
+  aidev --auto
   aidev ~/my-project
   aidev plan --local "a small CLI that renames files"
   aidev build "add the login form"
