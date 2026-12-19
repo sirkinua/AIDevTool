@@ -1,0 +1,73 @@
+# AIDevTool apogee configuration.
+# Generated on install. Edit it to change lanes, prices or UI.
+context-window: 32768
+currency: USD
+
+context-files:
+  enable: true
+  names: [AGENTS.md, PROJECT.md]
+
+servers:
+  - name: workstation
+    endpoint: http://127.0.0.1:8080
+    model: __MODEL_PATH__
+    context-window: 32768
+    parallel-agents: 1
+    description: >
+      Local Qwen3-14B. Free, private, uncensored. Use for edits, tests, git,
+      sensitive code, and any task that needs write access.
+
+  - name: abacus-low
+    endpoint: https://routellm.abacus.ai
+    api-key-env: ABACUS_API_KEY
+    model: route-llm-code-low
+    parallel-agents: 2
+    description: >
+      Cheap cloud lane. Read-only research, summarisation, test-log triage,
+      and broad fan-out helpers. Never send secrets or private code.
+    price: {input: 0.44, output: 1.32, cached-input: 0.044}
+    fallback: [workstation]
+
+  - name: abacus
+    endpoint: https://routellm.abacus.ai
+    api-key-env: ABACUS_API_KEY
+    model: route-llm-code
+    parallel-agents: 2
+    description: >
+      Frontier router. Planning, architecture, hard debugging, final review.
+      Escalate explicitly; do not use for routine edits.
+    price: {input: 2.00, output: 10.00, cached-input: 0.20}
+    fallback: [workstation]
+
+server: workstation
+sub-agents-server: abacus-low
+sub-agents-choice: model
+sub-agents-context: on
+
+# Team workflow tools: fan_out (parallel helpers) and workflow (background runs).
+tools:
+  enabled: [fan_out, workflow]
+
+model-profiles:
+  route-llm-code-low:
+    tools:
+      # write_file stays on so workflow helpers (team-review) can write their
+      # detail files. Edits, deletes and commands stay off.
+      disabled: [single_find_and_replace, multi_find_and_replace, copy_file, move_file, delete_file, terminal, python_exec]
+  route-llm-code:
+    tools:
+      disabled: [single_find_and_replace, multi_find_and_replace]
+      enabled: [read_file, grep, find_files, fan_out, workflow]
+
+ui:
+  color-scheme: aidev
+  spinner: snake
+  spinner-color: true
+  glyphs: unicode
+  show-scrollbar: true
+  side-panel:
+    show: auto
+    sections: [usage: pinned, sub-agents: auto, tasks: auto, changed-files: auto, mcp: auto]
+  footer:
+    rows: [[host, model, mode, spend], [workdir, git]]
+    colors: {model: footer-accent, spend: warning}

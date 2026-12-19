@@ -1,0 +1,47 @@
+# AIDevTool color scheme: "aidev"
+# Dark grey base with lime green accents.
+# Values are quoted "#rrggbb". Leave any key out to keep the built-in default.
+
+# --- base tones --------------------------------------------------------------------
+user-text: "#e8ebe8"    # user-prompt text
+chrome: "#3a3d3a"       # user-block background + input/footer borders
+divider: "#2a2d2a"      # top-edge divider hairline
+surface: "#1c1e1c"      # input-box interior
+muted: "#7f857f"        # status/footer/tool-detail dim
+muted-bright: "#b9bfb9" # expanded tool block text
+
+# --- semantic ----------------------------------------------------------------------
+diff-add-bg: "#22381c" # added diff line band (dark lime tint)
+diff-del-bg: "#451b1f" # removed diff line band (dark red)
+error: "#f0616a"       # recovered-fault notices
+success: "#a6e22e"     # finished / success marker (lime)
+warning: "#d7c85f"     # warning (soft gold)
+code: "#c4f05a"        # inline code and fenced code blocks
+tool-header: "#a6e22e" # tool-call block header label (lime)
+
+# --- autonomy modes ----------------------------------------------------------------
+mode-plan: "#8fd0c8"        # plan — soft teal
+mode-ask-before: "#a6e22e"  # ask-before — lime
+mode-allow-edits: "#7fb8ff" # allow-edits — blue
+mode-auto: "#f0883e"        # auto — orange
+
+# --- prompt tokens -----------------------------------------------------------------
+skill: "#e6c07b"    # /skill tokens — warm gold (different from lime)
+file-ref: "#b5e853" # @file tokens — light lime
+
+# --- chrome accents ----------------------------------------------------------------
+prompt-toggle: "#9ad13a"
+tool-marker: "#8fbf3f"
+tool-marker-bright: "#c4f05a"
+tool-leader: "#4b514b"
+footer-accent: "#c4f05a" # footer model name (lime)
+
+# --- misc --------------------------------------------------------------------------
+gauge: "#a6e22e"      # context-fill gauge bar
+selection: "#3d4a2a"  # mouse drag-selection highlight background
+
+# --- spinner -----------------------------------------------------------------------
+spinner-1: "#a6e22e"
+spinner-2: "#d7f06a"
+spinner-3: "#6fbf2f"
+spinner-4: "#3f8f1f"
