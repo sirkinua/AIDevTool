@@ -9,6 +9,8 @@ name the commit range, for example `git log v0.1.0..v0.2.0 --oneline`.
 ## [Unreleased]
 
 ### Added
+- `qwen4-progress.sh` shows a live progress bar for the Qwen4 model
+  download.
 - `aidev --auto` starts the team in Auto mode: writes and commands run
   without approval prompts, fenced to the workspace. Stop with `Esc` `Esc`;
   revert with `/undo` (or `apogee undo <session-id>` for unattended runs).
@@ -32,6 +34,11 @@ name the commit range, for example `git log v0.1.0..v0.2.0 --oneline`.
   `AIDEV_MODEL`, an existing `model_path`, `model/*.gguf`, or downloads the
   default model into the app folder. `AIDEV_MODEL_URL`, `AIDEV_MODEL_NAME`,
   `AIDEV_ENDPOINT` and `AIDEV_BIN_DIR` override the defaults.
+- `start-llama.sh` defaults now target Qwen4-35B-A3B: 22 expert layers
+  in RAM (`--n-cpu-moe 22`), `-fit off`, and the MTP draft model when
+  `mtp-Qwen4-35B-A3B-Q4_0.gguf` sits next to the model. It uses the
+  bundled `llama-server` when present and waits up to 180 seconds for
+  the server to start.
 - `start-llama.sh` no longer has a fixed model path, log path or port:
   `AIDEV_MODEL`, `AIDEV_ENDPOINT`, `AIDEV_HOST`, `AIDEV_LLAMA_ARGS`
   (replaces the built-in GPU/server arguments), and `AIDEV_LLAMA_LOG`
