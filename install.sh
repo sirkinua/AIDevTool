@@ -24,8 +24,9 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 
-MODEL_URL="${AIDEV_MODEL_URL:-https://huggingface.co/bartowski/huihui-ai_Qwen3-14B-abliterated-GGUF/resolve/main/huihui-ai_Qwen3-14B-abliterated-Q5_K_M.gguf}"
-MODEL_NAME="${AIDEV_MODEL_NAME:-qwen3-14b-abliterated-Q5_K_M.gguf}"
+MODEL_BASE_URL="${AIDEV_MODEL_BASE_URL:-https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main}"
+MODEL_NAME="${AIDEV_MODEL_NAME:-Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf}"
+MTP_NAME="mtp-Qwen4-35B-A3B-Q4_0.gguf"
 ENDPOINT="${AIDEV_ENDPOINT:-http://127.0.0.1:8080}"
 APP_DIR="$PREFIX"
 BIN_DIR="$APP_DIR/bin"
@@ -109,13 +110,33 @@ if [ -z "$MODEL" ]; then
   MODEL="$APP_DIR/model/$MODEL_NAME"
 fi
 if [ ! -f "$MODEL" ] && [ "$NO_DOWNLOAD" = "0" ]; then
-  echo "Local model not found. Downloading about 9.8 GB to $MODEL ..."
-  mkdir -p "$(dirname "$MODEL")"
-  if ! curl -fL --retry 2 -C - -o "$MODEL.part" "$MODEL_URL"; then
-    echo "Model download failed. Put a .gguf file in $SRC_DIR/model/ or pass --model PATH." >&2
-    exit 1
+  MODEL_DIR="$(dirname "$MODEL")"
+  mkdir -p "$MODEL_DIR"
+  echo "Local model not found. Downloading about 34 GB to $MODEL_DIR ..."
+  # The Q4_K_M quant is a 3-part split. Download every part plus the MTP
+  # draft model that start-llama.sh uses for speculative decoding.
+  files=()
+  if [[ "$MODEL_NAME" == *-00001-of-* ]]; then
+    for n in 00001 00002 00003; do
+      files+=("${MODEL_NAME/-00001-of-/-${n}-of-}")
+    done
+    files+=("$MTP_NAME")
+  else
+    files+=("$MODEL_NAME")
   fi
-  mv "$MODEL.part" "$MODEL"
+  for f in "${files[@]}"; do
+    dest="$MODEL_DIR/$f"
+    if [ -f "$dest" ]; then
+      echo "have: $dest"
+      continue
+    fi
+    if ! curl -fL --retry 2 -C - -o "$dest.part" "$MODEL_BASE_URL/$f"; then
+      echo "Model download failed ($f). Put a .gguf file in $SRC_DIR/model/ or pass --model PATH." >&2
+      exit 1
+    fi
+    mv "$dest.part" "$dest"
+  done
+  MODEL="$MODEL_DIR/$MODEL_NAME"
 fi
 if [ -f "$MODEL" ]; then
   echo "model: $MODEL"

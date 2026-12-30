@@ -14,7 +14,7 @@ servers:
     context-window: 32768
     parallel-agents: 1
     description: >
-      Local model (Qwen3-14B by default). Free, private, uncensored.
+      Local model (Qwen4-35B-A3B Q4_K_M by default). Free, private, uncensored.
       Use for edits, tests, git,
       sensitive code, and any task that needs write access.
 

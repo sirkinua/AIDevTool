@@ -12,7 +12,7 @@ live in their own folders, for example `~/SoftwareProjects/my-app`.
 
 | Lane | Server name | Who it is | Use it for |
 |---|---|---|---|
-| Local workstation | `workstation` | Local model (Qwen3-14B by default), 1 agent at a time | All file writes, edits, terminal, tests, git |
+| Local workstation | `workstation` | Local model (Qwen4-35B-A3B Q4_K_M by default), 1 agent at a time | All file writes, edits, terminal, tests, git |
 | Cheap cloud workers | `abacus-low` | Route LLM low, 2 agents in parallel, read-only (write_file is on only for workflow detail files) | Research, reading files, summaries, test-log triage, fan-out helpers |
 | Frontier lead | `abacus` | Route LLM code router, 2 agents in parallel | Hard planning, architecture, deep debugging, final review |
 

@@ -1,7 +1,7 @@
 # AIDevTool
 
 A local multi-agent software team built on apogee and three model lanes:
-the local model (`workstation`, Qwen3-14B by default), cheap cloud workers
+the local model (`workstation`, Qwen4-35B-A3B Q4_K_M by default), cheap cloud workers
 (`abacus-low`, read-only except their detail files), and the frontier router
 (`abacus`). See `AGENTS.md` for the
 team rules.
@@ -33,8 +33,9 @@ It does all of this in one command:
    only thing you must supply. To skip the prompt, set `ABACUS_API_KEY` first.
 4. Uses the local model from `--model PATH`, `AIDEV_MODEL`, an existing
    `model_path`, or `model/*.gguf`. If none is found, it downloads the
-   default Qwen3-14B GGUF (about 9.8 GB) into the app's `model/` folder.
-   Set `AIDEV_MODEL_URL` and `AIDEV_MODEL_NAME` to use another download.
+   default Qwen4-35B-A3B Q4_K_M GGUF (about 34 GB, 3-part split plus the MTP
+   draft model) into the app's `model/` folder.
+   Set `AIDEV_MODEL_BASE_URL` and `AIDEV_MODEL_NAME` to use another download.
 5. Starts the team on the current folder.
 
 Options: `--no-start` (install and set up only), `--prefix DIR` (another

@@ -32,8 +32,13 @@ name the commit range, for example `git log v0.1.0..v0.2.0 --oneline`.
   source folder no longer needs to be on `PATH`.
 - `install.sh` no longer has a fixed model path. It uses `--model`,
   `AIDEV_MODEL`, an existing `model_path`, `model/*.gguf`, or downloads the
-  default model into the app folder. `AIDEV_MODEL_URL`, `AIDEV_MODEL_NAME`,
-  `AIDEV_ENDPOINT` and `AIDEV_BIN_DIR` override the defaults.
+  default model into the app folder. `AIDEV_MODEL_BASE_URL`,
+  `AIDEV_MODEL_NAME`, `AIDEV_ENDPOINT` and `AIDEV_BIN_DIR` override the
+  defaults.
+- The default local model is now Qwen4-35B-A3B Q4_K_M (3-part split, about
+  34 GB) from the `ggml-org` Hugging Face repo, plus the MTP draft model
+  `mtp-Qwen4-35B-A3B-Q4_0.gguf` for speculative decoding. `install.sh`
+  downloads all parts; `AIDEV_MODEL_BASE_URL` replaces `AIDEV_MODEL_URL`.
 - `start-llama.sh` defaults now target Qwen4-35B-A3B: 22 expert layers
   in RAM (`--n-cpu-moe 22`), `-fit off`, and the MTP draft model when
   `mtp-Qwen4-35B-A3B-Q4_0.gguf` sits next to the model. It uses the
